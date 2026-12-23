@@ -10,7 +10,6 @@ import '../widgets/route_map.dart';
 
 class TripPlannerScreen extends StatefulWidget {
   const TripPlannerScreen({super.key});
-
   @override
   State<TripPlannerScreen> createState() => _TripPlannerScreenState();
 }
