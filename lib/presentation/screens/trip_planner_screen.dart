@@ -208,7 +208,17 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
         ),
       );
 
-  Widget _resultCard(RouteResult route) => Column(
+  Widget _resultCard(RouteResult route) {
+    final directFlights = _connections
+        .where((connection) =>
+            connection.from == _departure && connection.to == _destination)
+        .toList();
+    final directFlight = directFlights.isEmpty ? null : directFlights.first;
+    final routeIsDirect = route.legs.length == 1 &&
+        route.legs.first.from == _departure &&
+        route.legs.first.to == _destination;
+
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
@@ -229,14 +239,52 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                 const SizedBox(height: 12),
                 Text('${_departure ?? ''}  →  ${_destination ?? ''}',
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                Text('${route.legs.length} flight leg(s)', style: const TextStyle(color: Colors.white70)),
+                Text(
+                  routeIsDirect
+                      ? 'Direct flight'
+                      : '${route.legs.length} flight leg(s)',
+                  style: const TextStyle(color: Colors.white70),
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 18),
-          _sectionTitle('JOURNEY DETAILS'),
-          const SizedBox(height: 10),
-          ...route.legs.asMap().entries.map((entry) {
+          if (directFlight != null) ...[
+            const SizedBox(height: 14),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFB8DED3)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.flight_takeoff, color: Color(0xFF087F68)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('DIRECT FLIGHT',
+                            style: TextStyle(fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w800, color: Color(0xFF087F68))),
+                        const SizedBox(height: 3),
+                        Text('${directFlight.from} → ${directFlight.to}',
+                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                  ),
+                  Text(_price(directFlight.price),
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                ],
+              ),
+            ),
+          ],
+          if (!routeIsDirect) ...[
+            const SizedBox(height: 18),
+            _sectionTitle('JOURNEY DETAILS'),
+            const SizedBox(height: 10),
+            ...route.legs.asMap().entries.map((entry) {
             final index = entry.key;
             final leg = entry.value;
             return Container(
@@ -264,16 +312,18 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                 ],
               ),
             );
-          }),
+            }),
+          ],
           const SizedBox(height: 10),
           _sectionTitle('ROUTE MAP'),
           const SizedBox(height: 10),
-          RouteMap(route: route),
+          RouteMap(route: route, directFlight: directFlight),
           const SizedBox(height: 6),
           const Text('Map tiles © OpenStreetMap contributors',
               style: TextStyle(fontSize: 10, color: Colors.black54)),
         ],
       );
+  }
 
   Widget _errorView() => Center(
         child: Padding(
