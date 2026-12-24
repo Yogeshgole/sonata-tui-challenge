@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../data/datasources/trip_remote_data_source.dart';
 import '../../data/repositories/trip_repository_impl.dart';
 import '../../domain/entities/city.dart';
@@ -184,7 +184,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
       child: DropdownButtonFormField<String>(
-        value: selected,
+        initialValue: selected,
         isExpanded: true,
         decoration: InputDecoration(labelText: label, border: InputBorder.none),
         items: _cities.map((city) => DropdownMenuItem(value: city.name, child: Text(city.name))).toList(),
